@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useMemo } from 'react';
 import { addMonths, subMonths, startOfToday } from 'date-fns';
 import { Page } from '@/types/page';
 import { CalendarEvent } from '@/types/calendar';
 import { usePageStore } from '@/stores/page-store';
+import { useGoogleCalendarEvents } from '@/hooks/use-google-calendar-events';
 import { CalendarHeader } from './calendar-header';
 import { CalendarGrid } from './calendar-grid';
 import { EventForm } from './event-form';
@@ -23,7 +24,20 @@ export function CalendarView({ page }: CalendarViewProps) {
   const updateEvent = usePageStore((s) => s.updateEvent);
   const removeEvent = usePageStore((s) => s.removeEvent);
 
-  const events = page.calendar?.events ?? [];
+  const localEvents = page.calendar?.events ?? [];
+
+  const {
+    googleEvents,
+    isLoading: googleLoading,
+    error: googleError,
+    sync,
+    isAuthenticated,
+  } = useGoogleCalendarEvents(currentDate);
+
+  const allEvents = useMemo(
+    () => [...localEvents, ...googleEvents],
+    [localEvents, googleEvents]
+  );
 
   const handlePrevMonth = useCallback(
     () => setCurrentDate((d) => subMonths(d, 1)),
@@ -42,6 +56,9 @@ export function CalendarView({ page }: CalendarViewProps) {
   }, []);
 
   const handleEditEvent = useCallback((event: CalendarEvent) => {
+    // Google events are read-only
+    if (event.source === 'google') return;
+
     setEditingEvent(event);
     setSelectedDate(new Date(event.date));
     setFormOpen(true);
@@ -71,10 +88,16 @@ export function CalendarView({ page }: CalendarViewProps) {
         onPrevMonth={handlePrevMonth}
         onNextMonth={handleNextMonth}
         onToday={handleToday}
+        googleSync={{
+          isAuthenticated,
+          isLoading: googleLoading,
+          error: googleError,
+          onSync: sync,
+        }}
       />
       <CalendarGrid
         currentDate={currentDate}
-        events={events}
+        events={allEvents}
         onCreateEvent={handleCreateEvent}
         onEditEvent={handleEditEvent}
       />

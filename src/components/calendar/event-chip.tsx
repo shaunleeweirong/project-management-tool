@@ -1,6 +1,7 @@
 'use client';
 
 import { CalendarEvent } from '@/types/calendar';
+import { GoogleEventChip } from './google-event-chip';
 
 interface EventChipProps {
   event: CalendarEvent;
@@ -8,6 +9,10 @@ interface EventChipProps {
 }
 
 export function EventChip({ event, onClick }: EventChipProps) {
+  if (event.source === 'google') {
+    return <GoogleEventChip event={event} />;
+  }
+
   return (
     <button
       onClick={(e) => {

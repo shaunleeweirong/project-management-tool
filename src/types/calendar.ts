@@ -10,4 +10,5 @@ export interface CalendarEvent {
   time?: string; // HH:mm
   endTime?: string;
   color: string;
+  source?: 'local' | 'google'; // undefined treated as 'local'
 }
