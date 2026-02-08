@@ -13,6 +13,9 @@ import { TextStyle } from '@tiptap/extension-text-style';
 import Color from '@tiptap/extension-color';
 import { useRef, useCallback } from 'react';
 import { usePageStore } from '@/stores/page-store';
+import { ResizableImage } from '@/extensions/image';
+import { FileAttachment } from '@/extensions/file-attachment';
+import { handleFileUpload, ALLOWED_FILE_TYPES } from '@/lib/file-upload';
 import { BubbleMenu } from './bubble-menu';
 import { SlashCommandMenu } from './slash-command-menu';
 
@@ -23,6 +26,7 @@ interface EditorProps {
 
 export function Editor({ pageId, initialContent }: EditorProps) {
   const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const editorRef = useRef<ReturnType<typeof useEditor>>(null);
 
   const saveContent = useCallback(
     (content: Record<string, unknown>) => {
@@ -62,6 +66,8 @@ export function Editor({ pageId, initialContent }: EditorProps) {
       }),
       TextStyle,
       Color,
+      ResizableImage,
+      FileAttachment,
     ],
     content: initialContent && Object.keys(initialContent).length > 0
       ? initialContent
@@ -70,12 +76,42 @@ export function Editor({ pageId, initialContent }: EditorProps) {
       attributes: {
         class: 'prose-editor focus:outline-none',
       },
+      handleDrop: (view, event, _slice, moved) => {
+        if (moved || !event.dataTransfer?.files.length) return false;
+        const file = event.dataTransfer.files[0];
+        if (!ALLOWED_FILE_TYPES.includes(file.type)) return false;
+        const ed = editorRef.current;
+        if (!ed) return false;
+        const pos = view.posAtCoords({ left: event.clientX, top: event.clientY });
+        handleFileUpload(ed, file, pos?.pos);
+        event.preventDefault();
+        return true;
+      },
+      handlePaste: (_view, event) => {
+        const items = event.clipboardData?.items;
+        if (!items) return false;
+        const ed = editorRef.current;
+        if (!ed) return false;
+        for (const item of items) {
+          if (item.kind === 'file' && ALLOWED_FILE_TYPES.includes(item.type)) {
+            const file = item.getAsFile();
+            if (file) {
+              handleFileUpload(ed, file);
+              event.preventDefault();
+              return true;
+            }
+          }
+        }
+        return false;
+      },
     },
     onUpdate: ({ editor }) => {
       saveContent(editor.getJSON() as Record<string, unknown>);
     },
     immediatelyRender: false,
   });
+
+  editorRef.current = editor;
 
   if (!editor) {
     return (

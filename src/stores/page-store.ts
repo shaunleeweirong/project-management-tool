@@ -1,10 +1,11 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { Page } from '@/types/page';
 import { KanbanCard, KanbanColumn } from '@/types/kanban';
 import { TableColumn, TableRow, Filter, Sort } from '@/types/table';
 import { CalendarEvent } from '@/types/calendar';
 import { generateId } from '@/lib/id';
+import { storageAdapter } from '@/lib/storage-adapter';
 
 interface PageState {
   pages: Record<string, Page>;
@@ -232,6 +233,6 @@ export const usePageStore = create<PageState>()(
         return { pages: { ...s.pages, [pageId]: { ...page, calendar: { events: page.calendar.events.filter(e => e.id !== eventId) }, updatedAt: new Date().toISOString() } } };
       }),
     }),
-    { name: 'pm-page-store' }
+    { name: 'pm-page-store', storage: createJSONStorage(() => storageAdapter) }
   )
 );

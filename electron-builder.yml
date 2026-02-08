@@ -1,0 +1,34 @@
+appId: com.projectmanager.app
+productName: Project Manager
+directories:
+  buildResources: build-resources
+  output: release
+files:
+  - dist-electron/**/*
+  - out/**/*
+  - "!node_modules"
+  - "!src"
+  - "!electron"
+  - "!.next"
+mac:
+  target:
+    - target: dmg
+      arch:
+        - universal
+  category: public.app-category.productivity
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  entitlements: build-resources/entitlements.mac.plist
+  entitlementsInherit: build-resources/entitlements.mac.inherit.plist
+  icon: build-resources/icon.icns
+dmg:
+  contents:
+    - x: 130
+      y: 220
+    - x: 410
+      y: 220
+      type: link
+      path: /Applications
+afterSign: scripts/notarize.js
+publish:
+  provider: github

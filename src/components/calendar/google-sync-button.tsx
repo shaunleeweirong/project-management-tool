@@ -1,9 +1,9 @@
 'use client';
 
-import { signIn } from 'next-auth/react';
 import { RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { useAuth } from '@/lib/auth-context';
 
 interface GoogleSyncButtonProps {
   isAuthenticated: boolean;
@@ -16,12 +16,14 @@ export function GoogleSyncButton({
   isLoading,
   onSync,
 }: GoogleSyncButtonProps) {
+  const { signIn } = useAuth();
+
   if (!isAuthenticated) {
     return (
       <Button
         variant="outline"
         size="sm"
-        onClick={() => signIn('google')}
+        onClick={() => signIn()}
       >
         <svg className="mr-1.5 size-3.5" viewBox="0 0 24 24" fill="none">
           <path

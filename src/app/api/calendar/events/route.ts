@@ -5,7 +5,7 @@ import { format } from 'date-fns';
 import { CalendarEvent } from '@/types/calendar';
 
 export async function GET(req: NextRequest) {
-  const token = await getToken({ req });
+  const token = await getToken({ req, secret: process.env.AUTH_SECRET });
 
   if (!token?.access_token) {
     return NextResponse.json({ error: 'Not authenticated' }, { status: 401 });

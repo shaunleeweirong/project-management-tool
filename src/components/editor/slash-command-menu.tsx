@@ -12,14 +12,30 @@ import {
   Code,
   Quote,
   Minus,
+  ImageIcon,
+  Paperclip,
   type LucideIcon,
 } from 'lucide-react';
+import { handleFileUpload, ALLOWED_IMAGE_TYPES, ALLOWED_FILE_TYPES } from '@/lib/file-upload';
 
 interface SlashCommandItem {
   title: string;
   description: string;
   icon: LucideIcon;
   command: (editor: Editor) => void;
+}
+
+function openFilePicker(editor: Editor, accept: string) {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = accept;
+  input.onchange = () => {
+    const file = input.files?.[0];
+    if (file) {
+      handleFileUpload(editor, file);
+    }
+  };
+  input.click();
 }
 
 const SLASH_COMMANDS: SlashCommandItem[] = [
@@ -76,6 +92,18 @@ const SLASH_COMMANDS: SlashCommandItem[] = [
     description: 'Horizontal rule',
     icon: Minus,
     command: (editor) => editor.chain().focus().setHorizontalRule().run(),
+  },
+  {
+    title: 'Image',
+    description: 'Upload an image',
+    icon: ImageIcon,
+    command: (editor) => openFilePicker(editor, ALLOWED_IMAGE_TYPES.join(',')),
+  },
+  {
+    title: 'File',
+    description: 'Attach a file',
+    icon: Paperclip,
+    command: (editor) => openFilePicker(editor, ALLOWED_FILE_TYPES.join(',')),
   },
 ];
 

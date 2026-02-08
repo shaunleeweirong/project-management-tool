@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
+import { storageAdapter } from '@/lib/storage-adapter';
 
 interface UIState {
   sidebarOpen: boolean;
@@ -28,6 +29,6 @@ export const useUIStore = create<UIState>()(
       setSearchOpen: (open) => set({ searchOpen: open }),
       setActiveModal: (modal) => set({ activeModal: modal }),
     }),
-    { name: 'pm-ui-store', partialize: (state) => ({ sidebarOpen: state.sidebarOpen, sidebarWidth: state.sidebarWidth }) }
+    { name: 'pm-ui-store', storage: createJSONStorage(() => storageAdapter), partialize: (state) => ({ sidebarOpen: state.sidebarOpen, sidebarWidth: state.sidebarWidth }) }
   )
 );

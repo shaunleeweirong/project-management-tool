@@ -1,10 +1,11 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { PageType } from '@/types/workspace';
 import { Page } from '@/types/page';
 import { generateId } from '@/lib/id';
 import { PAGE_ICONS } from '@/lib/constants';
 import { usePageStore } from './page-store';
+import { storageAdapter } from '@/lib/storage-adapter';
 
 interface WorkspaceState {
   pageOrder: string[]; // top-level page IDs in order
@@ -200,6 +201,6 @@ export const useWorkspaceStore = create<WorkspaceState>()(
       reorderPages: (pageIds) => set({ pageOrder: pageIds }),
       setInitialized: (v) => set({ initialized: v }),
     }),
-    { name: 'pm-workspace-store' }
+    { name: 'pm-workspace-store', storage: createJSONStorage(() => storageAdapter) }
   )
 );

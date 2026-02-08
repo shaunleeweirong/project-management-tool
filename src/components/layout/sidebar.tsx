@@ -6,6 +6,7 @@ import { useUIStore } from '@/stores/ui-store';
 import { useWorkspaceStore } from '@/stores/workspace-store';
 import { usePageStore } from '@/stores/page-store';
 import { PageType } from '@/types/workspace';
+import { isElectron } from '@/lib/env';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -116,6 +117,9 @@ export function Sidebar() {
         )}
         style={{ width: sidebarOpen ? sidebarWidth : 0 }}
       >
+        {/* Traffic light spacer for macOS Electron */}
+        {isElectron() && <div className="h-[38px] flex-shrink-0 app-drag-region" />}
+
         {/* Header */}
         <div className="flex items-center justify-between px-3 py-2">
           <span className="font-semibold text-sm text-sidebar-text truncate">Project Manager</span>
